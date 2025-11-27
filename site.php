@@ -1,0 +1,910 @@
+<!--
+ Escrever no terminal para rodar:
+ php -S localhost:8000
+
+ abrir com ctrl+click
+-->
+
+<?php
+$localhost = "paparella.com.br";
+$username = "paparell_trem";
+$password = "@Senai2025";
+$database = "paparell_trem";
+
+// Conecta ao banco
+$conn = new mysqli($localhost, $username, $password, $database);
+
+// Verifica conexão
+if ($conn->connect_error) {
+    die("Falha na conexão: " . $conn->connect_error);
+}
+
+// Consulta a tabela multas
+$sql = "SELECT id FROM teste2";
+$result = $conn->query($sql);
+?>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trem da Alegria - Projeto Natalino</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, #0a0e27 0%, #1a1f3a 30%, #2d1b3d 60%, #1a0f2e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            z-index: 2;
+            color: white;
+            font-size: 1.5em;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        .star {
+            position: fixed;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+            box-shadow: 0 0 4px white;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .santa-container {
+            position: fixed;
+            top: 12%;
+            left: -400px;
+            z-index: 3;
+            animation: santaFly 30s linear infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6));
+        }
+
+        @keyframes santaFly {
+            0% { left: -400px; top: 12%; }
+            25% { top: 8%; }
+            50% { top: 15%; }
+            75% { top: 10%; }
+            100% { left: 110%; top: 12%; }
+        }
+
+        .santa {
+            font-size: 5em;
+            display: flex;
+            gap: 5px;
+            animation: bounce 0.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .ambient-light {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            animation: pulse 4s infinite;
+            z-index: 1;
+        }
+
+        .light-red { background: #ff0000; top: 20%; left: 10%; animation-delay: 0s; }
+        .light-green { background: #00ff00; top: 60%; right: 15%; animation-delay: 1s; }
+        .light-blue { background: #0099ff; bottom: 20%; left: 20%; animation-delay: 2s; }
+        .light-gold { background: #ffd700; top: 40%; right: 25%; animation-delay: 3s; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.2; }
+            50% { transform: scale(1.2); opacity: 0.4; }
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: linear-gradient(135deg,
+                rgba(139, 20, 41, 0.98) 0%,
+                rgba(196, 30, 58, 0.98) 50%,
+                rgba(139, 20, 41, 0.98) 100%);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.7),
+                0 0 50px rgba(255, 215, 0, 0.4),
+                inset 0 0 50px rgba(255, 215, 0, 0.1);
+            position: relative;
+            z-index: 4;
+            border: 6px solid;
+            border-image: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700) 1;
+        }
+
+        .garland {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 6;
+        }
+
+        .garland-light {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            animation: garlandBlink 1.5s infinite;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .garland-light:nth-child(4n+1) { background: #ff0000; animation-delay: 0s; }
+        .garland-light:nth-child(4n+2) { background: #00ff00; animation-delay: 0.375s; }
+        .garland-light:nth-child(4n+3) { background: #0099ff; animation-delay: 0.75s; }
+        .garland-light:nth-child(4n) { background: #ffd700; animation-delay: 1.125s; }
+
+        @keyframes garlandBlink {
+            0%, 50%, 100% { opacity: 1; transform: scale(1); }
+            25%, 75% { opacity: 0.3; transform: scale(0.8); }
+        }
+
+        .christmas-tree {
+            position: absolute;
+            font-size: 10em;
+            z-index: 5;
+            animation: treeGlow 3s infinite;
+            filter: drop-shadow(0 0 20px rgba(0, 255, 0, 0.6));
+        }
+
+        .tree-left {
+            top: 50%;
+            left: -120px;
+            transform: translateY(-50%) rotate(-5deg);
+        }
+
+        .tree-right {
+            top: 50%;
+            right: -120px;
+            transform: translateY(-50%) rotate(5deg);
+        }
+
+        @keyframes treeGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(0, 255, 0, 0.6)); }
+            33% { filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.8)); }
+            66% { filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8)); }
+        }
+
+        .ornament {
+            position: absolute;
+            font-size: 2.5em;
+            animation: float 4s ease-in-out infinite;
+            z-index: 5;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6));
+        }
+
+        .ornament-1 { top: 15%; left: 5%; animation-delay: 0s; }
+        .ornament-2 { top: 25%; right: 5%; animation-delay: 1s; }
+        .ornament-3 { bottom: 25%; left: 3%; animation-delay: 2s; }
+        .ornament-4 { bottom: 15%; right: 3%; animation-delay: 1.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        h1 {
+            text-align: center;
+            font-family: 'Mountains of Christmas', cursive;
+            color: #fff;
+            font-size: 5em;
+            margin-bottom: 40px;
+            text-shadow:
+                4px 4px 8px rgba(0, 0, 0, 0.7),
+                0 0 30px rgba(255, 215, 0, 0.8),
+                0 0 60px rgba(255, 215, 0, 0.5);
+            font-weight: 700;
+            animation: titlePulse 3s infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% {
+                transform: scale(1);
+                text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 215, 0, 0.8);
+            }
+            50% {
+                transform: scale(1.03);
+                text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.7), 0 0 50px rgba(255, 215, 0, 1);
+            }
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            gap: 40px;
+            margin-bottom: 50px;
+            align-items: start;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .link-box {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                inset 0 2px 10px rgba(255, 255, 255, 0.5);
+            transition: all 0.4s ease;
+            border: 4px solid #ffd700;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .link-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+            transform: rotate(45deg);
+            transition: 0.5s;
+        }
+
+        .link-box:hover::before {
+            left: 100%;
+        }
+
+        .link-box:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow:
+                0 20px 45px rgba(255, 215, 0, 0.6),
+                inset 0 2px 10px rgba(255, 255, 255, 0.8);
+        }
+
+        .link-box a {
+            color: #c41e3a;
+            text-decoration: none;
+            font-size: 1.5em;
+            font-weight: 700;
+            display: block;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .names-box {
+            background: linear-gradient(135deg, #2d7a2e 0%, #1e5620 100%);
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                inset 0 2px 10px rgba(255, 215, 0, 0.2);
+            border: 4px solid #ffd700;
+        }
+
+        .names-box h3 {
+            color: #ffd700;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-weight: 700;
+        }
+
+        .names-box p {
+            color: white;
+            font-size: 1.2em;
+            margin: 10px 0;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .names-box p:hover {
+            transform: translateX(10px);
+            color: #ffd700;
+        }
+
+        .counter-box {
+            background: linear-gradient(135deg, #2d7a2e 0%, #1e5620 100%);
+            padding: 35px;
+            border-radius: 25px;
+            text-align: center;
+            border: 4px solid #ffd700;
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                inset 0 2px 10px rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .counter-box:hover {
+            transform: scale(1.05);
+            box-shadow:
+                0 15px 40px rgba(255, 215, 0, 0.4),
+                inset 0 2px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .counter-box h3 {
+            color: #ffd700;
+            margin-bottom: 20px;
+            font-size: 1.6em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-weight: 700;
+        }
+
+        .counter-value {
+            font-size: 4.5em;
+            font-weight: bold;
+            color: white;
+            text-shadow:
+                3px 3px 6px rgba(0, 0, 0, 0.5),
+                0 0 20px rgba(255, 215, 0, 0.6);
+            animation: counterGlow 2s infinite;
+        }
+
+        @keyframes counterGlow {
+            0%, 100% { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.6); }
+            50% { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 215, 0, 1); }
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 25px;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.6),
+                0 0 30px rgba(255, 215, 0, 0.4);
+            border: 6px solid #ffd700;
+            background: #000;
+        }
+
+        .video-container::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, #ff0000, #00ff00, #0099ff, #ffd700);
+            border-radius: 30px;
+            z-index: -1;
+            animation: borderRotate 3s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes borderRotate {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .control-section {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            color: #c41e3a;
+            border: none;
+            padding: 30px 80px;
+            font-size: 2.2em;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow:
+                0 15px 40px rgba(255, 215, 0, 0.6),
+                inset 0 2px 10px rgba(255, 255, 255, 0.5);
+            transition: all 0.4s ease;
+            font-weight: 700;
+            border: 5px solid #c41e3a;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .start-button:hover:not(:disabled)::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .start-button:hover:not(:disabled) {
+            transform: translateY(-8px) scale(1.08);
+            box-shadow:
+                0 25px 60px rgba(255, 215, 0, 0.9),
+                inset 0 2px 10px rgba(255, 255, 255, 0.8);
+        }
+
+        .start-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .countdown-display {
+            font-size: 8em;
+            font-weight: bold;
+            font-family: 'Mountains of Christmas', cursive;
+            color: #ffd700;
+            margin: 30px 0;
+            min-height: 150px;
+            text-shadow:
+                4px 4px 8px rgba(0, 0, 0, 0.7),
+                0 0 30px rgba(255, 215, 0, 1),
+                0 0 60px rgba(255, 215, 0, 0.5);
+            animation: countdownPulse 1s infinite;
+        }
+
+        @keyframes countdownPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .status-message {
+            font-size: 2.2em;
+            color: white;
+            margin: 30px 0;
+            min-height: 70px;
+            font-weight: 700;
+            text-shadow:
+                2px 2px 4px rgba(0, 0, 0, 0.7),
+                0 0 20px rgba(255, 215, 0, 0.6);
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        .gift {
+            position: absolute;
+            font-size: 4em;
+            animation: giftBounce 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6));
+            z-index: 5;
+        }
+
+        .gift-1 { bottom: 30px; left: 30px; animation-delay: 0s; }
+        .gift-2 { bottom: 30px; right: 30px; animation-delay: 0.5s; }
+        .gift-3 { bottom: 80px; left: 100px; animation-delay: 1s; font-size: 3em; }
+        .gift-4 { bottom: 80px; right: 100px; animation-delay: 1.5s; font-size: 3em; }
+
+        @keyframes giftBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .bell {
+            position: absolute;
+            top: 20px;
+            font-size: 3em;
+            animation: bellRing 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.8));
+            z-index: 6;
+        }
+
+        .bell-left { left: 50px; animation-delay: 0s; }
+        .bell-right { right: 50px; animation-delay: 1s; }
+
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg); }
+        }
+
+        @keyframes sparkleFloat {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-50px) scale(0); opacity: 0; }
+        }
+
+        @media (max-width: 1400px) {
+            .christmas-tree { display: none; }
+            .ornament { display: none; }
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+           
+            h1 { font-size: 3.5em; }
+            .countdown-display { font-size: 5em; }
+            .start-button {
+                font-size: 1.8em;
+                padding: 25px 60px;
+            }
+            .santa { font-size: 3em; }
+            .bell { font-size: 2em; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .container { padding: 30px; }
+            .countdown-display { font-size: 4em; }
+            .start-button {
+                font-size: 1.5em;
+                padding: 20px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-light light-red"></div>
+    <div class="ambient-light light-green"></div>
+    <div class="ambient-light light-blue"></div>
+    <div class="ambient-light light-gold"></div>
+
+    <div class="christmas-tree tree-left">🎄</div>
+    <div class="christmas-tree tree-right">🎄</div>
+
+    <div class="ornament ornament-1">🎀</div>
+    <div class="ornament ornament-2">⭐</div>
+    <div class="ornament ornament-3">🔔</div>
+    <div class="ornament ornament-4">🎁</div>
+
+    <div class="santa-container">
+        <div class="santa">
+            <span>🎅</span>
+            <span>🦌</span>
+            <span>🦌</span>
+            <span>🦌</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="garland">
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+            <div class="garland-light"></div>
+        </div>
+
+        <div class="bell bell-left">🔔</div>
+        <div class="bell bell-right">🔔</div>
+
+        <div class="gift gift-1">🎁</div>
+        <div class="gift gift-2">🎁</div>
+        <div class="gift gift-3">🎀</div>
+        <div class="gift gift-4">🎀</div>
+
+        <h1>🎄 Trem da Alegria 🚂</h1>
+       
+        <div class="content">
+            <div class="sidebar">
+                <div class="link-box">
+                    <a href="https://docs.google.com/presentation/" target="_blank">📊 Apresentação</a>
+                </div>
+                <div class="link-box">
+                    <a href="https://docs.google.com/document/" target="_blank">📄 Documento TCC</a>
+                </div>
+                <div class="names-box">
+                    <h3>🎅 Equipe do Projeto</h3>
+                    <p>⭐ VINICIOS</p>
+                    <p>⭐ ANDRÉ</p>
+                    <p>⭐ MURILO</p>
+                    <p>⭐ KAYKY</p>
+                </div>
+            </div>
+
+            <div class="video-container">
+                <iframe
+                    src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                    title="Trem da Alegria - Demonstração"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <div class="sidebar">
+                <div class="counter-box">
+                    <h3>💡 LEDs Ativos</h3>
+                    <div class="counter-value" id="ledCounter">0</div>
+                </div>
+                <div class="counter-box">
+                    <h3>🔄 Voltas na Pista</h3>
+                    <div class="counter-value" id="lapCounter">
+
+                        <?php
+                            $meu_valor = null;
+
+                            if ($result->num_rows > 0) {
+                                while($row = $result->fetch_assoc()) {
+                                    $meu_valor = $row["id"]; // sobrescreve até o último
+                                }
+                            echo $meu_valor;
+                            } else {
+                                echo 0;
+                            }
+                            $conn->close();
+                        ?>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="control-section">
+            <div class="countdown-display" id="countdownDisplay"></div>
+            <div class="status-message" id="statusMessage">🎄 Pronto para iniciar! 🎄</div>
+            <button class="start-button" id="startButton">🎅 Iniciar Trem 🎄</button>
+        </div>
+    </div> -->
+
+    <script>
+        let trainRunning = false;
+        let ledCount = 0;
+        let lapCount = 0;
+        let ledInterval;
+        let lapInterval;
+
+        const startButton = document.getElementById('startButton');
+        const countdownDisplay = document.getElementById('countdownDisplay');
+        const statusMessage = document.getElementById('statusMessage');
+        const ledCounter = document.getElementById('ledCounter');
+        const lapCounter = document.getElementById('lapCounter');
+
+        function createStars() {
+            for(let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 70 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                document.body.appendChild(star);
+            }
+        }
+
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+           
+            const snowTypes = ['❄', '❅', '❆'];
+            snowflake.innerHTML = snowTypes[Math.floor(Math.random() * snowTypes.length)];
+           
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = Math.random() * 3 + 4 + 's';
+            snowflake.style.opacity = Math.random() * 0.6 + 0.4;
+            snowflake.style.fontSize = Math.random() * 20 + 10 + 'px';
+           
+            document.body.appendChild(snowflake);
+           
+            setTimeout(() => {
+                snowflake.remove();
+            }, 10000);
+        }
+
+        // setInterval(createSnowflake, 120);
+
+        // function startCountdown() {
+        //     startButton.disabled = true;
+        //     let count = 10;
+           
+        //     countdownDisplay.textContent = count;
+        //     statusMessage.textContent = '🎅 Contagem regressiva iniciada!';
+
+        //     const countdownInterval = setInterval(() => {
+        //         count--;
+        //         countdownDisplay.textContent = count;
+               
+        //         if (count === 5) {
+        //             statusMessage.textContent = '🎄 Preparando o trem...';
+        //         }
+               
+        //         if (count === 0) {
+        //             clearInterval(countdownInterval);
+        //             countdownDisplay.textContent = '🎉';
+        //             statusMessage.textContent = '🚂 Trem em movimento! Boa viagem! 🎊';
+        //             startTrain();
+        //         }
+        //     }, 1000);
+        // }
+
+        // function startTrain() {
+        //     trainRunning = true;
+        //     ledCount = 0;
+        //     lapCount = 0;
+        //     ledCounter.textContent = ledCount;
+        //     lapCounter.textContent = lapCount;
+
+        //     ledInterval = setInterval(() => {
+        //         if (ledCount < 50) {
+        //             ledCount++;
+        //             ledCounter.textContent = ledCount;
+        //         }
+        //     }, 100);
+
+        //     lapInterval = setInterval(() => {
+        //         lapCount++;
+        //         lapCounter.textContent = lapCount;
+               
+        //         ledCount = 0;
+        //         ledCounter.textContent = ledCount;
+               
+        //         clearInterval(ledInterval);
+        //         ledInterval = setInterval(() => {
+        //             if (ledCount < 50) {
+        //                 ledCount++;
+        //                 ledCounter.textContent = ledCount;
+        //             }
+        //         }, 100);
+               
+        //         statusMessage.textContent = `🎄 Volta ${lapCount} completa! LEDs reiniciados. 🎁`;
+        //     }, 8000);
+        // }
+
+        // function stopTrain() {
+        //     trainRunning = false;
+        //     clearInterval(ledInterval);
+        //     clearInterval(lapInterval);
+        //     startButton.disabled = false;
+        //     countdownDisplay.textContent = '';
+        //     statusMessage.textContent = '🎅 Trem parado. Pronto para nova partida!';
+        //     startButton.textContent = '🎅 Iniciar Trem 🎄';
+        // }
+
+        // function enableStopButton() {
+        //     setTimeout(() => {
+        //         if (trainRunning) {
+        //             startButton.textContent = '🛑 Parar Trem';
+        //             startButton.disabled = false;
+        //             startButton.onclick = () => {
+        //                 stopTrain();
+        //                 startButton.onclick = null;
+        //                 startButton.addEventListener('click', handleStartClick);
+        //             };
+        //         }
+        //     }, 30000);
+        // }
+
+        // function handleStartClick() {
+        //     if (!trainRunning) {
+        //         startCountdown();
+        //         enableStopButton();
+        //     }
+        // }
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.style.position = 'fixed';
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            sparkle.style.fontSize = '2em';
+            sparkle.style.zIndex = '1000';
+            sparkle.style.pointerEvents = 'none';
+            sparkle.innerHTML = '✨';
+            sparkle.style.animation = 'sparkleFloat 1s ease-out forwards';
+            document.body.appendChild(sparkle);
+           
+            setTimeout(() => sparkle.remove(), 1000);
+        }
+
+        startButton.addEventListener('click', handleStartClick);
+
+        startButton.addEventListener('click', (e) => {
+            for(let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createSparkle(
+                        e.clientX + (Math.random() - 0.5) * 100,
+                        e.clientY + (Math.random() - 0.5) * 100
+                    );
+                }, i * 100);
+            }
+        });
+
+        createStars();
+        for(let i = 0; i < 40; i++) {
+            setTimeout(createSnowflake, i * 80);
+        }
+
+        let clickCount = 0;
+        let clickTimer = null;
+        document.querySelector('h1').addEventListener('click', () => {
+            clickCount++;
+            if (clickTimer) clearTimeout(clickTimer);
+           
+            if (clickCount === 3) {
+                for(let i = 0; i < 50; i++) {
+                    setTimeout(createSnowflake, i * 20);
+                }
+                clickCount = 0;
+            }
+           
+            clickTimer = setTimeout(() => {
+                clickCount = 0;
+            }, 500);
+        });
+
+        const motivationalMessages = [
+            '🎄 Projeto incrível! Continue assim!',
+            '⭐ Excelente trabalho em equipe!',
+            '🎁 A criatividade de vocês é inspiradora!',
+            '🚂 Trem funcionando perfeitamente!',
+            '🎅 Ho ho ho! Nota 10 garantida!',
+            '🔔 Tecnologia e criatividade juntas!',
+            '❄️ Projeto digno de premiação!',
+            '🎊 Parabéns pela dedicação!'
+        ];
+
+        let messageIndex = 0;
+        setInterval(() => {
+            if (trainRunning && lapCount > 0) {
+                messageIndex = (messageIndex + 1) % motivationalMessages.length;
+                statusMessage.textContent = motivationalMessages[messageIndex];
+            }
+        }, 12000);
+    </script>
+</body>
+</html>
